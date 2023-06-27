@@ -12,44 +12,44 @@ Here's an example of how you might generate text using ChatGPT in C#:
 
 ```csharp
 using System;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Threading.Tasks;
-using Newtonsoft.Json.Linq;
+using Azure.AI.OpenAI;
+using Azure.Core;
 
 namespace AzureOpenAIService
 {
     public class OpenAIClient
     {
-        private static readonly HttpClient client = new HttpClient();
-        private static readonly string endpoint = "https://api.openai.com/v1/engines/davinci/completions";
+        private static readonly string endpoint = "https://your-resource-name.openai.azure.com";
         private static readonly string apiKey = "YOUR-API-KEY-HERE";
 
-        public static async Task<string> GenerateTextAsync(string prompt)
+        public static void GenerateText(string prompt)
         {
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+            var credential = new AzureKeyCredential(apiKey);
+            var client = new OpenAIClient(new Uri(endpoint), credential);
 
-            var requestBody = new JObject();
-            requestBody["prompt"] = prompt;
-            requestBody["max_tokens"] = 150;
+            var options = new CompletionsOptions(prompt)
+            {
+                Model = "text-davinci-002",
+                MaxTokens = 150
+            };
 
-            var response = await client.PostAsync(endpoint, new StringContent(requestBody.ToString(), Encoding.UTF8, "application/json"));
-            var responseBody = await response.Content.ReadAsStringAsync();
-            var responseJson = JObject.Parse(responseBody);
-
-            return responseJson["choices"]?[0]?["text"]?.ToString();
+            Response<Completions> response = client.GetCompletions("myDeploymentId", options);
+            string completion = response.Value.Choices[0].Text;
+            Console.WriteLine(completion);
         }
     }
 }
 ```
 
-In this example, we're using the `HttpClient` class to send a POST request to the Azure OpenAI Service API. We're specifying the `prompt` parameter to provide input for the model, and we're setting the `max_tokens` parameter to specify the maximum number of tokens to generate in the response.
+In this example, we’re using the Azure.AI.OpenAI namespace to create an instance of the OpenAIClient class. We’re providing the endpoint and API key for our Azure OpenAI resource as arguments to the constructor.
 
-Here's an example of how you might use this code to generate text using ChatGPT:
+We’re then creating an instance of the CompletionsOptions class and setting the Model, Prompt, and MaxTokens properties to specify the parameters for our request. Finally, we’re calling the GetCompletions method on our OpenAIClient instance to generate text using ChatGPT.
+
+Here’s an example of how you might use this code to generate text using ChatGPT:
+
 
 ```csharp
-string generatedText = await OpenAIClient.GenerateTextAsync("What is the capital of France?");
+OpenAIClient.GenerateText("What are the friendliest cat breeds?");
 ```
 
 ## Step 2: Parse the ChatGPT Output
@@ -58,18 +58,36 @@ Once you have the ChatGPT output, you'll need to parse it to extract the relevan
 
 Here's an example that shows how you might parse a simple text output to extract links to images:
 
-```python
-import re
+```csharp
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
-def extract_image_links(text):
-    image_links = re.findall(r'(https?://\S+\.(?:jpg|jpeg|png|gif))', text)
-    return image_links
-
-generated_text = "Here are some images of cats: https://example.com/cat1.jpg https://example.com/cat2.jpg"
-image_links = extract_image_links(generated_text)
+namespace AzureOpenAIService
+{
+    public class OpenAIClient
+    {
+        public static List<string> ExtractImageLinks(string text)
+        {
+            var imageLinks = new List<string>();
+            var matches = Regex.Matches(text, @"(https?://\S+\.(?:jpg|jpeg|png|gif))");
+            foreach (Match match in matches)
+            {
+                imageLinks.Add(match.Value);
+            }
+            return imageLinks;
+        }
+    }
+}
 ```
 
-In this example, we're using a regular expression to search for URLs in the generated text that end with common image file extensions (e.g., `.jpg`, `.png`). The `extract_image_links` function returns a list of URLs that match this pattern.
+In this example, we’re using the Regex class to search for URLs in the input text that end with common image file extensions (e.g., .jpg, .png). The ExtractImageLinks method returns a list of URLs that match this pattern.
+
+Here’s an example of how you might use this code to extract links to images from a simple text output:
+
+```csharp
+string generatedText = "Here are some images of cats: https://example.com/cat1.jpg https://example.com/cat2.jpg";
+List<string> imageLinks = OpenAIClient.ExtractImageLinks(generatedText);
+```
 
 ## Step 3: Create an Adaptive Card
 
