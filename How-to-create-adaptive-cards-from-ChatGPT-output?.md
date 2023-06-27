@@ -1,3 +1,4 @@
+(Gen-AI generated content, Not human verified yet)
 
 # Creating Adaptive Cards from ChatGPT Output
 
