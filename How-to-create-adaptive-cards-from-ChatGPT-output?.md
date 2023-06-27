@@ -35,7 +35,6 @@ namespace AzureOpenAIService
 
             Response<Completions> response = client.GetCompletions("myDeploymentId", options);
             string completion = response.Value.Choices[0].Text;
-            Console.WriteLine(completion);
         }
     }
 }
