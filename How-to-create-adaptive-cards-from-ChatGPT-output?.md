@@ -128,5 +128,3 @@ For example, if you're building a web application, you might append the rendered
 ## Conclusion
 
 In this post, we've explored how to create adaptive cards from ChatGPT output using Azure OpenAI Service and the Adaptive Cards library. By following these steps, you can generate rich, interactive content that can be displayed in a card format across multiple platforms.
-
-I hope this helps!
